@@ -81,12 +81,53 @@ Adds an item to the watchlist by rating key.
 
 Removes an item from the watchlist by rating key.
 
+## Users and Friends
+
+### users
+
+Returns all users associated with the account (`GET /api/users/`).
+
+## Devices and Resources
+
+### devices
+
+Returns all devices linked to the account
+(`GET https://plex.tv/devices.xml`).
+
+### resources
+
+Returns all resources (servers, clients) accessible to the account
+(`GET /api/v2/resources`).
+
+## Webhook Management
+
+### add\_webhook($url)
+
+Adds a webhook URL (`POST /api/v2/user/webhooks`).
+
+### delete\_webhook($url)
+
+Removes a webhook URL.
+
+### set\_webhooks(@urls)
+
+Replaces all webhooks with the provided list.
+
+## Geo / Network
+
+### public\_ip
+
+Returns the public IP address of the client (`GET /:/ip`).
+
+### geoip($ip\_address)
+
+Returns geolocation data for an IP address
+(`GET /api/v2/geoip`).
+
 ## Server Sharing
 
-Server sharing (`/api/servers/$machineId/shared_servers`) is not yet
-implemented.  It requires the server `machineIdentifier` and section IDs
-which are obtained from the library discovery flow.  See the TODO in the
-source.
+Server sharing requires the server `machineIdentifier` and section IDs
+from server discovery.  Not yet implemented.
 
 # DEPENDENCIES
 
@@ -107,5 +148,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.

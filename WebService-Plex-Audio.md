@@ -69,8 +69,22 @@ Searches for audio content via `/hubs/search`.  Pass
 
 ## analyze($rating\_key)
 
-Triggers a media analysis for the item identified by `$rating_key`
-via `PUT /library/metadata/$key/analyze`.
+Triggers media analysis via `PUT /library/metadata/$key/analyze`.
+
+## sonically\_similar($rating\_key, %params)
+
+Returns sonically similar audio items
+(`GET /library/metadata/$key/nearest`).  Optional params:
+`limit` (default 50) and `maxDistance` (0.0-1.0, default 0.25).
+
+## sonic\_adventure($from\_key, $to\_key, %params)
+
+Returns a list of tracks forming a sonic path from one track to another.
+
+## station($artist\_key)
+
+Returns the radio station for an artist
+(`GET /library/metadata/$key/station`).
 
 # DEPENDENCIES
 
@@ -92,5 +106,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.

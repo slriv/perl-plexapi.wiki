@@ -60,8 +60,16 @@ Adds items to a playlist using the Plex server URI scheme.
 
 ## remove\_item($id, $playlist\_item\_id)
 
-Removes a single item from a playlist by its playlist item ID (not the media
-rating key).
+Removes a single item by playlist item ID.
+
+## move\_item($id, $playlist\_item\_id, %params)
+
+Moves a playlist item to a different position.  Pass `after => $item_id`
+to move after a specific item, or omit to move to the front.
+
+## clear($id)
+
+Removes all items from a playlist (`DELETE /playlists/$id/items`).
 
 # DEPENDENCIES
 
@@ -82,5 +90,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.

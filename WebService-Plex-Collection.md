@@ -57,7 +57,24 @@ Adds one or more items to a collection by their rating keys.
 
 ## remove\_items($rating\_key, @item\_rating\_keys)
 
-Removes one or more items from a collection by their rating keys.
+Removes one or more items from a collection.
+
+## move\_item($rating\_key, $item\_id, %params)
+
+Moves a collection item.  Pass `after => $item_id` to position after
+a specific item.
+
+## mode\_update($rating\_key, $mode)
+
+Sets the collection display mode: `0`=hide, `1`=show, `2`=hideInLibrary.
+
+## sort\_update($rating\_key, $sort)
+
+Sets the collection sort order: `0`=release, `1`=alpha, `2`=custom.
+
+## visibility($rating\_key)
+
+Returns the visibility settings for a collection.
 
 # DEPENDENCIES
 
@@ -78,5 +95,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.

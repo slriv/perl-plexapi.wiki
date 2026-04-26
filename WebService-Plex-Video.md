@@ -74,8 +74,26 @@ Searches for video content via `/hubs/search`.  Pass
 
 ## analyze($rating\_key)
 
-Triggers a media analysis (audio/video stream detection) for the item
-identified by `$rating_key` via `PUT /library/metadata/$key/analyze`.
+Triggers media analysis (stream detection) via
+`PUT /library/metadata/$key/analyze`.
+
+## optimize($rating\_key, %params)
+
+Creates an optimized version of the video
+(`PUT /library/metadata/$key/optimize`).
+
+## search\_subtitles($rating\_key, %params)
+
+Searches for on-demand subtitles.  Defaults: `language => 'en'`,
+`hearingImpaired => 0`, `forced => 0`.
+
+## download\_subtitle($rating\_key, $subtitle\_key)
+
+Downloads a subtitle found via `search_subtitles`.
+
+## remove\_subtitle($subtitle\_stream\_key)
+
+Removes an uploaded or downloaded subtitle by its stream key.
 
 # DEPENDENCIES
 
@@ -97,5 +115,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.

@@ -10,34 +10,25 @@ WebService::Plex::Library - Library sections, metadata, search, and playback sta
 
     my $lib = $plex->library;
 
-    # Browse sections
     my $sections = $lib->sections;
     my $movies   = $lib->section_all(1, type => 1);
-
-    # Metadata
     my $item     = $lib->metadata(12345);
-    my $episodes = $lib->metadata_children(12345);
+    my $hubs     = $lib->section_hubs(1);
+    my $chars    = $lib->first_character(1);
+    my $hist     = $lib->history(accountID => 1);
 
-    # Search
-    my $results  = $lib->search('Inception');
-
-    # Playback state
     $lib->mark_played(12345);
-    $lib->update_progress(12345, 60_000, 'playing');
+    $lib->clean_bundles;
+    $lib->optimize;
 
 # DESCRIPTION
 
 `WebService::Plex::Library` provides access to library sections, item
-metadata, cross-library search, library maintenance operations, and playback
-state tracking.
+metadata, hubs, history, cross-library search, maintenance operations,
+and playback state tracking.
 
-Do not instantiate this class directly.  Obtain an instance through the
-`library` accessor on a [WebService::Plex](https://metacpan.org/pod/WebService%3A%3APlex) object:
-
-    my $lib = $plex->library;
-
-The accessor is lazily instantiated on first call and cached for the lifetime
-of the parent connection.
+Obtain an instance through the `library` accessor on a [WebService::Plex](https://metacpan.org/pod/WebService%3A%3APlex)
+object -- do not instantiate directly.
 
 # METHODS
 
@@ -45,53 +36,103 @@ of the parent connection.
 
 ### sections
 
-Returns all configured library sections (`/library/sections`).
+Returns all library sections (`GET /library/sections`).
 
 ### section($key)
 
-Returns the section metadata for the library identified by `$key`.
+Returns a single section by key.
 
 ### section\_all($key, %params)
 
-Returns all items in the library section identified by `$key`.  Optional
-`%params` are forwarded as query parameters (e.g. `type`, `sort`).
+Returns all items in the section.  `%params` forwarded as query parameters
+(e.g. `type`, `sort`).
 
 ### section\_search($key, $query, %params)
 
-Searches within a library section for `$query`.  Additional `%params` are
-forwarded as query parameters.
+Searches within a section.
+
+### first\_character($key)
+
+Returns the first-character index for a section
+(`GET /library/sections/$key/firstCharacters`).
+
+### tags($type)
+
+Returns available tag values for a given type code
+(`GET /library/tags?type=$type`).
 
 ## Discovery
 
 ### recently\_added
 
-Returns recently added items across all libraries
-(`/library/recentlyAdded`).
+Returns recently added items (`GET /library/recentlyAdded`).
 
 ### on\_deck
 
-Returns the On Deck list (`/library/onDeck`).
+Returns the On Deck list (`GET /library/onDeck`).
 
 ### search($query, %params)
 
-Cross-library hub search (`/hubs/search`).
+Cross-library hub search (`GET /hubs/search`).
+
+### continue\_watching
+
+Returns items from the Continue Watching hub
+(`GET /hubs/continueWatching/items`).
+
+## Hubs
+
+### hubs(%params)
+
+Returns all home screen hubs (`GET /hubs`).
+
+### section\_hubs($key, %params)
+
+Returns hubs for a specific library section
+(`GET /hubs/sections/$key`).
+
+### metadata\_hubs($rating\_key, %params)
+
+Returns hubs related to a metadata item
+(`GET /hubs/metadata/$rating_key`).
+
+### related\_hubs($rating\_key, %params)
+
+Returns related-content hubs for a metadata item
+(`GET /hubs/metadata/$rating_key/related`).
+
+### postplay\_hubs($rating\_key, %params)
+
+Returns post-play hubs for a metadata item
+(`GET /hubs/metadata/$rating_key/postplay`).
 
 ## Metadata
 
 ### metadata($rating\_key)
 
-Returns metadata for a single item identified by its rating key.
+Returns metadata for a single item.
 
 ### metadata\_children($rating\_key)
 
-Returns the direct children of `$rating_key` (e.g. episodes of a season,
-tracks of an album).
+Returns direct children of an item (episodes, tracks, etc.).
+
+### metadata\_related($rating\_key)
+
+Returns related items for a metadata item.
+
+## History
+
+### history(%params)
+
+Returns watched history (`GET /status/sessions/history/all`).
+Defaults to `sort => 'viewedAt:desc'`.  Accepts optional
+`accountID`, `metadataItemID`, `librarySectionID` filters.
 
 ## Maintenance
 
 ### refresh\_section($key)
 
-Triggers a metadata refresh for a library section.
+Triggers a metadata refresh for a section.
 
 ### refresh\_metadata($rating\_key)
 
@@ -99,7 +140,15 @@ Triggers a metadata refresh for a single item.
 
 ### empty\_trash($key)
 
-Empties the trash for a library section.
+Empties the trash for a section.
+
+### clean\_bundles
+
+Cleans up orphaned metadata bundles (`PUT /library/clean/bundles`).
+
+### optimize
+
+Optimizes the media database (`PUT /library/optimize`).
 
 ## Playback State
 
@@ -113,9 +162,8 @@ Marks an item as unplayed.
 
 ### update\_progress($rating\_key, $time\_ms, $state)
 
-Updates the playback position for `$rating_key` to `$time_ms` milliseconds.
-`$state` defaults to `'stopped'`; valid values are `'playing'`,
-`'paused'`, and `'stopped'`.
+Updates the playback position to `$time_ms` milliseconds.
+`$state` defaults to `'stopped'`.
 
 # DEPENDENCIES
 
@@ -136,5 +184,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.

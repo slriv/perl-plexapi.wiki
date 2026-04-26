@@ -10,33 +10,23 @@ WebService::Plex::Server - Server identity, preferences, tasks, and diagnostics
 
     my $server = $plex->server;
 
-    # Server information
-    my $id   = $server->identity;
-    my $sess = $server->sessions;
+    my $id      = $server->identity;
+    my $sess    = $server->sessions;
+    my $history = $server->history(accountID => 1);
+    my $hubs    = $server->hubs;
 
-    # Configuration
     $server->set_preference('LogVerbose', 1);
-
-    # Butler maintenance tasks
-    my $tasks = $server->scheduled_tasks;
     $server->run_task('CleanOldBundles');
-
-    # Diagnostics
-    $server->check_for_updates;
+    $server->apply_updates;
 
 # DESCRIPTION
 
 `WebService::Plex::Server` provides access to server identity, runtime
-preferences, active session inspection, butler maintenance task management,
-and server diagnostics.
+preferences, session inspection, hubs, playback history, butler task
+management, and software update control.
 
-Do not instantiate this class directly.  Obtain an instance through the
-`server` accessor on a [WebService::Plex](https://metacpan.org/pod/WebService%3A%3APlex) object:
-
-    my $server = $plex->server;
-
-The accessor is lazily instantiated on first call and cached for the lifetime
-of the parent connection.
+Obtain an instance through the `server` accessor on a [WebService::Plex](https://metacpan.org/pod/WebService%3A%3APlex)
+object -- do not instantiate directly.
 
 # METHODS
 
@@ -44,35 +34,44 @@ of the parent connection.
 
 ### identity
 
-Returns server identity information (`/identity`).
+Returns server identity information (`GET /identity`).
 
 ### capabilities
 
-Returns the server capabilities document (`/`).
+Returns the server capabilities document (`GET /`).
 
 ### preferences
 
-Returns all current server preferences (`/:/prefs`).
+Returns all current server preferences (`GET /:/prefs`).
 
 ### activities
 
-Returns currently running server-side activities (`/activities`).
+Returns currently running server-side activities (`GET /activities`).
 
 ### sessions
 
-Returns all active client sessions (`/status/sessions`).
+Returns all active client sessions (`GET /status/sessions`).
 
 ### transcode\_sessions
 
-Returns all active transcode sessions (`/transcode/sessions`).
+Returns all active transcode sessions (`GET /transcode/sessions`).
+
+### background\_tasks
+
+Returns active background tasks (`GET /status/sessions/background`).
 
 ### clients
 
-Returns currently connected client devices (`/clients`).
+Returns currently connected client devices (`GET /clients`).
 
 ### devices
 
-Returns all known devices associated with this server (`/devices`).
+Returns all known devices associated with this server (`GET /devices`).
+
+### agents(%args)
+
+Returns available metadata agents (`GET /system/agents`).  Pass
+`mediaType => $type` to filter by media type code.
 
 ## Configuration
 
@@ -81,57 +80,78 @@ Returns all known devices associated with this server (`/devices`).
 Sets a single server preference via `PUT /:/prefs`.
 
     $server->set_preference('LogVerbose', 1);
-    $server->set_preference('FriendlyName', 'My Plex');
 
 ### create\_token(%args)
 
-Requests a scoped token from `/security/token`.
+Requests a scoped token (`GET /security/token`).  Defaults to
+`type => 'delegation', scope => 'all'`.
 
-- type
+## Hubs
 
-    Token type.  Defaults to `'delegation'`.
+### hubs(%args)
 
-- scope
+Returns all home screen hubs (`GET /hubs`).
 
-    Token scope.  Defaults to `'all'`.
+### continue\_watching
 
-Returns the token response as a hash reference.
+Returns items from the Continue Watching hub
+(`GET /hubs/continueWatching/items`).
+
+### promoted\_hubs(%args)
+
+Returns promoted hubs (`GET /hubs/promoted`).
+
+### hub\_search($query, %args)
+
+Searches across hubs (`GET /hubs/search`).
+
+    my $results = $server->hub_search('Breaking Bad');
+
+## History
+
+### history(%args)
+
+Returns watched history (`GET /status/sessions/history/all`).
+Defaults to `sort => 'viewedAt:desc'`.  Accepts optional
+`accountID`, `metadataItemID`, and `librarySectionID` filters.
+
+### delete\_history($history\_id)
+
+Deletes a single history entry (`DELETE /status/sessions/history/$id`).
 
 ## Butler Tasks
 
-Butler tasks are scheduled server maintenance operations such as database
-vacuuming, artwork scanning, and media analysis.  Task names are
-case-sensitive strings as returned by ["scheduled\_tasks"](#scheduled_tasks).
-
 ### scheduled\_tasks
 
-Returns the list of configured butler tasks and their schedules
-(`/butler`).
+Returns the list of butler tasks and schedules (`GET /butler`).
 
 ### run\_task($task\_name)
 
-Starts the named butler task immediately.
+Starts a butler task immediately (`POST /butler/$task`).
 
     $server->run_task('CleanOldBundles');
-    $server->run_task('RefreshPeriodicMetadata');
 
 ### stop\_task($task\_name)
 
-Stops the named butler task if it is currently running.
+Stops a running butler task (`DELETE /butler/$task`).
 
-## Diagnostics
+## Updater
 
 ### server\_logs
 
-Returns server log data (`/logs`).
+Returns server log data (`GET /logs`).
 
 ### check\_for\_updates
 
-Triggers an update availability check (`/updater/check`).
+Triggers an update availability check (`GET /updater/check`).
 
 ### update\_status
 
-Returns the current software update status (`/updater/status`).
+Returns the current software update status (`GET /updater/status`).
+
+### apply\_updates
+
+Applies a downloaded update (`PUT /updater/apply`).
 
 # DEPENDENCIES
 
@@ -152,5 +172,5 @@ Sam Robertson
 
 Copyright (C) 2026 Sam Robertson.
 
-This software is released under the same terms as Perl 5 itself.
-See [perlartistic](https://metacpan.org/pod/perlartistic) and [perlgpl](https://metacpan.org/pod/perlgpl) for details.
+GNU General Public License, version 3 or later.
+See [https://www.gnu.org/licenses/](https://www.gnu.org/licenses/) for details.
